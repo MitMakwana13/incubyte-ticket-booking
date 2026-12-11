@@ -4,8 +4,8 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.config import Clock
-from app.errors import BusinessRuleError, NotFoundError
-from app.models import Booking, Event, User
+from app.errors import BusinessRuleError, ConflictError, NotFoundError, PermissionDeniedError
+from app.models import Booking, BookingStatus, Event, User
 
 
 class BookingService:
@@ -39,6 +39,38 @@ class BookingService:
         )
         self._session.add(booking)
         self._session.commit()
+        return booking
+
+    def cancel(self, user: User, booking_id: int) -> Booking:
+        booking = self._session.get(Booking, booking_id)
+        if booking is None:
+            raise NotFoundError(f"Booking {booking_id} not found.")
+        if booking.user_id != user.id:
+            raise PermissionDeniedError("You can only cancel your own bookings.")
+        if booking.status == BookingStatus.CANCELLED:
+            raise ConflictError("This booking is already cancelled.")
+        if booking.event.starts_at <= self._clock.now():
+            raise BusinessRuleError(
+                "This event has already started; it can no longer be cancelled."
+            )
+
+        # Flip the status only if it is still confirmed: of two concurrent cancels, one wins
+        # and the other changes nothing, so the seats are returned exactly once.
+        flipped = self._session.execute(
+            update(Booking)
+            .where(Booking.id == booking_id, Booking.status == BookingStatus.CONFIRMED)
+            .values(status=BookingStatus.CANCELLED)
+        )
+        if flipped.rowcount == 0:
+            self._session.rollback()
+            raise ConflictError("This booking is already cancelled.")
+        self._session.execute(
+            update(Event)
+            .where(Event.id == booking.event_id)
+            .values(seats_available=Event.seats_available + booking.tickets)
+        )
+        self._session.commit()
+        self._session.refresh(booking)
         return booking
 
     def for_user(self, user: User) -> list[Booking]:

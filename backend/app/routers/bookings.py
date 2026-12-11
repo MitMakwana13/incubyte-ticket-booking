@@ -16,3 +16,12 @@ def my_bookings(
     bookings: BookingService = Depends(get_booking_service),
 ):
     return bookings.for_user(user)
+
+
+@router.post("/{booking_id}/cancel", response_model=BookingOut)
+def cancel_booking(
+    booking_id: int,
+    user: User = Depends(get_current_user),
+    bookings: BookingService = Depends(get_booking_service),
+):
+    return bookings.cancel(user, booking_id)
