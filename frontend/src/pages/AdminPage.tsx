@@ -46,7 +46,9 @@ export function AdminPage() {
 
   async function save(input: api.EventInput) {
     if (editing?.mode === "edit") {
-      const { seats_available: _ignored, ...details } = input;
+      // Seats are not editable here: they change only through bookings and "Add seats".
+      const { code, name, venue, category, starts_at, ticket_price } = input;
+      const details = { code, name, venue, category, starts_at, ticket_price };
       await api.updateEvent(token, editing.event.id, details);
     } else {
       await api.createEvent(token, input);
