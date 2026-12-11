@@ -16,21 +16,21 @@ function RequireAuth({ admin = false, children }: { admin?: boolean; children: R
 }
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-white/15 text-white" : "text-indigo-100 hover:text-white"}`;
+  `py-1 font-semibold underline-offset-[6px] ${isActive ? "underline decoration-[3px]" : "hover:underline"}`;
 
 function NavBar() {
   const { user, logout } = useAuth();
   return (
-    <nav className="bg-gradient-to-r from-indigo-700 via-violet-700 to-fuchsia-700 shadow">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
-        <span className="mr-4 text-xl font-black tracking-tight text-white">🎟️ Ticketly</span>
+    <nav className="border-b-2 border-ink">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-baseline gap-x-6 gap-y-2 px-4 py-4">
+        <span className="mr-auto text-3xl font-extrabold tracking-tight [font-stretch:68%]">Ticketly</span>
         {user && (
           <>
             <NavLink to="/" end className={linkClass}>Events</NavLink>
             <NavLink to="/bookings" className={linkClass}>My bookings</NavLink>
             {user.is_admin && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
-            <span className="ml-auto hidden text-sm text-indigo-100 sm:inline">{user.email}</span>
-            <button type="button" onClick={logout} className="ml-auto rounded-lg bg-white/10 px-3 py-2 text-sm text-white hover:bg-white/20 sm:ml-2">
+            <span className="hidden text-sm text-ink-soft sm:inline">{user.email}</span>
+            <button type="button" onClick={logout} className="font-semibold text-ink-soft hover:text-ink">
               Log out
             </button>
           </>
@@ -43,9 +43,9 @@ function NavBar() {
 export default function App() {
   const { user } = useAuth();
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
       <NavBar />
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-4 pt-10 pb-20">
         <Routes>
           <Route path="/login" element={user ? <Navigate to="/" replace /> : <AuthPage />} />
           <Route path="/" element={<RequireAuth><EventsPage /></RequireAuth>} />

@@ -6,12 +6,16 @@ export const formatPrice = (amount: number) => rupees.format(amount);
 export const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 
-export const CATEGORY_STYLES: Record<string, string> = {
-  concert: "bg-fuchsia-100 text-fuchsia-800",
-  conference: "bg-sky-100 text-sky-800",
-  sports: "bg-emerald-100 text-emerald-800",
-  theatre: "bg-amber-100 text-amber-800",
+/** Ticket stock colour per category (tokens defined in index.css). */
+export const CATEGORY_STOCK: Record<string, string> = {
+  concert: "bg-concert",
+  conference: "bg-conference",
+  sports: "bg-sports",
+  theatre: "bg-theatre",
 };
+
+export const formatTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 
 /** ISO timestamp -> "YYYY-MM-DDTHH:mm" in local time, for <input type="datetime-local">. */
 export function toDateTimeInput(iso: string): string {

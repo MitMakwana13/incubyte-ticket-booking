@@ -11,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-const field = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none";
+const field = "mt-1 w-full rounded-md border-2 border-rule bg-paper px-3 py-2 text-sm focus:border-ink focus:outline-none";
 
 export function EventForm({ initial, onSubmit, onClose }: Props) {
   const [code, setCode] = useState(initial?.code ?? "");
@@ -40,20 +40,20 @@ export function EventForm({ initial, onSubmit, onClose }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4 rounded-2xl bg-white p-6 shadow-lg ring-1 ring-slate-100 sm:grid-cols-2">
-      <h2 className="text-lg font-bold text-slate-900 sm:col-span-2">
+    <form onSubmit={submit} className="grid gap-4 bg-paper p-6 border border-rule sm:grid-cols-2">
+      <h2 className="text-lg font-bold text-ink sm:col-span-2">
         {initial ? `Edit ${initial.name}` : "New event"}
       </h2>
-      <label className="text-sm font-medium text-slate-700">Code
+      <label className="text-sm font-medium text-ink">Code
         <input className={field} required value={code} onChange={(e) => setCode(e.target.value)} />
       </label>
-      <label className="text-sm font-medium text-slate-700">Name
+      <label className="text-sm font-medium text-ink">Name
         <input className={field} required value={name} onChange={(e) => setName(e.target.value)} />
       </label>
-      <label className="text-sm font-medium text-slate-700">Venue
+      <label className="text-sm font-medium text-ink">Venue
         <input className={field} required value={venue} onChange={(e) => setVenue(e.target.value)} />
       </label>
-      <label className="text-sm font-medium text-slate-700">Category
+      <label className="text-sm font-medium text-ink">Category
         <select className={field} value={category} onChange={(e) => setCategory(e.target.value as Category)}>
           <option value="concert">Concert</option>
           <option value="conference">Conference</option>
@@ -61,23 +61,23 @@ export function EventForm({ initial, onSubmit, onClose }: Props) {
           <option value="theatre">Theatre</option>
         </select>
       </label>
-      <label className="text-sm font-medium text-slate-700">Date and time
+      <label className="text-sm font-medium text-ink">Date and time
         <input className={field} type="datetime-local" required value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
       </label>
-      <label className="text-sm font-medium text-slate-700">Ticket price (₹)
+      <label className="text-sm font-medium text-ink">Ticket price (₹)
         <input className={field} type="number" min={0} step="0.01" required value={price} onChange={(e) => setPrice(e.target.value)} />
       </label>
       {!initial && (
-        <label className="text-sm font-medium text-slate-700">Seats
+        <label className="text-sm font-medium text-ink">Seats
           <input className={field} type="number" min={0} step={1} required value={seats} onChange={(e) => setSeats(e.target.value)} />
         </label>
       )}
       {error && (
-        <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 sm:col-span-2">{error}</p>
+        <p role="alert" className="border-l-4 border-stamp bg-paper px-3 py-2 text-sm font-medium text-stamp sm:col-span-2">{error}</p>
       )}
       <div className="flex justify-end gap-2 sm:col-span-2">
-        <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">Close</button>
-        <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+        <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-sm text-ink hover:bg-counter">Close</button>
+        <button type="submit" className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-paper hover:bg-ink-soft">
           {initial ? "Save changes" : "Create event"}
         </button>
       </div>

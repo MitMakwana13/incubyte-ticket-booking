@@ -31,13 +31,13 @@ export function MyBookingsPage() {
   }
 
   return (
-    <section className="space-y-6">
-      <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">My bookings</h1>
-      {error && <p role="alert" className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>}
+    <section className="space-y-8">
+      <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:70%] sm:text-6xl">My bookings</h1>
+      {error && <p role="alert" className="rounded-md border-l-4 border-stamp bg-paper px-4 py-3 font-medium text-stamp">{error}</p>}
       {bookings === null ? (
-        <p className="text-slate-500">Loading…</p>
+        <p className="text-ink-soft">Loading…</p>
       ) : bookings.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+        <p className=" border border-dashed border-rule p-10 text-center text-ink-soft">
           No bookings yet. Your next night out is one click away.
         </p>
       ) : (

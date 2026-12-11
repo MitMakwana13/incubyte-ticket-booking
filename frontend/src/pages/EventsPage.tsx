@@ -8,6 +8,7 @@ import { SearchBar } from "../components/SearchBar";
 import type { EventItem } from "../domain/types";
 import { useNow } from "../hooks/useNow";
 import { plural } from "../domain/format";
+import { DayGutter } from "../components/DayGutter";
 
 export function EventsPage() {
   const { token } = useAuth();
@@ -32,35 +33,44 @@ export function EventsPage() {
 
   async function book(event: EventItem, tickets: number) {
     const booking = await api.bookTickets(token, event.id, tickets);
-    setNotice(`Booked ${plural(booking.tickets, "ticket")} for ${event.name}. Enjoy the show!`);
+    setNotice(`Booked ${plural(booking.tickets, "ticket")} for ${event.name}.`);
     await load();
   }
 
   return (
-    <section className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Upcoming events</h1>
-        <p className="text-slate-500">Find something worth leaving the house for.</p>
+    <section>
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <h1 className="text-5xl font-extrabold tracking-tight [font-stretch:70%] sm:text-6xl">What&apos;s on</h1>
+        {events && <p className="pb-2 text-ink-soft">{plural(events.length, "upcoming event")}</p>}
       </header>
-      <SearchBar onSearch={setFilters} />
+      <div className="mt-6">
+        <SearchBar onSearch={setFilters} />
+      </div>
       {notice && (
-        <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>
+        <p role="status" className="mt-6 border-l-4 border-ink bg-paper px-4 py-3 font-medium">
+          {notice}
+        </p>
       )}
       {error && (
-        <p role="alert" className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</p>
+        <p role="alert" className="mt-6 border-l-4 border-stamp bg-paper px-4 py-3 font-medium text-stamp">
+          {error}
+        </p>
       )}
       {events === null ? (
-        <p className="text-slate-500">Loading events…</p>
+        <p className="mt-10 text-ink-soft">Loading events…</p>
       ) : events.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
-          No upcoming events match your search.
+        <p className="mt-10 max-w-md text-lg">
+          Nothing matches those filters. Clear them to see every upcoming event.
         </p>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => (
-            <EventCard key={event.id} event={event} now={now} onBook={(n) => book(event, n)} />
+        <ol className="mt-10 space-y-5">
+          {events.map((event, index) => (
+            <li key={event.id} className="grid gap-2 sm:grid-cols-[7rem_1fr] sm:gap-6">
+              <DayGutter iso={event.starts_at} previousIso={events[index - 1]?.starts_at} />
+              <EventCard event={event} now={now} onBook={(n) => book(event, n)} />
+            </li>
           ))}
-        </div>
+        </ol>
       )}
     </section>
   );

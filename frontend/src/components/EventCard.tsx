@@ -1,7 +1,7 @@
 /** One event in the catalogue, with a ticket picker and a Book button. */
 
 import { useState } from "react";
-import { CATEGORY_STYLES, formatDateTime, formatPrice, plural } from "../domain/format";
+import { CATEGORY_STOCK, formatPrice, formatTime, plural } from "../domain/format";
 import { bookingAvailability } from "../domain/rules";
 import type { EventItem } from "../domain/types";
 
@@ -34,53 +34,54 @@ export function EventCard({ event, now, onBook }: Props) {
   }
 
   return (
-    <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${CATEGORY_STYLES[event.category]}`}>
-          {event.category}
-        </span>
-        <span className="font-mono text-xs text-slate-400">{event.code}</span>
-      </div>
-      <h3 className="mt-3 text-lg font-bold text-slate-900">{event.name}</h3>
-      <p className="text-sm text-slate-600">{event.venue}</p>
-      <p className="mt-1 text-sm text-slate-500">{formatDateTime(event.starts_at)}</p>
-
-      <div className="mt-4 flex items-end justify-between">
-        <span className="text-xl font-extrabold text-indigo-600">{formatPrice(event.ticket_price)}</span>
-        <span className={`text-sm ${event.seats_available === 0 ? "text-rose-600" : "text-slate-600"}`}>
-          {plural(event.seats_available, "seat")} left
-        </span>
-      </div>
-
-      <div className="mt-4 flex items-center gap-2">
-        {canBook && (
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            Tickets
-            <select
-              className="rounded-lg border border-slate-300 px-2 py-1.5"
-              value={tickets}
-              onChange={(e) => setTickets(Number(e.target.value))}
-            >
-              {Array.from({ length: choices }, (_, i) => i + 1).map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
+    <article className={`ticket stock flex text-ink ${CATEGORY_STOCK[event.category]}`}>
+      <div className="min-w-0 flex-1 px-5 py-5 sm:px-7">
+        <p className="text-sm font-semibold capitalize">{event.category}</p>
+        <h3 className="mt-1 text-3xl leading-[0.95] font-extrabold tracking-tight [font-stretch:72%] sm:text-[2.6rem]">
+          {event.name}
+        </h3>
+        <p className="mt-4 font-medium">{event.venue}</p>
+        <p className="text-ink-soft">Starts {formatTime(event.starts_at)}</p>
+        {error && (
+          <p role="alert" className="mt-3 font-semibold text-stamp">
+            {error}
+          </p>
         )}
-        <button
-          type="button"
-          disabled={!canBook || busy}
-          onClick={book}
-          className="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-        >
-          {reason ?? (busy ? "Booking…" : "Book")}
-        </button>
       </div>
-      {error && (
-        <p role="alert" className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
-          {error}
-        </p>
-      )}
+
+      <div className="ticket-stub flex shrink-0 flex-col px-4 py-5">
+        <p className="text-xs text-ink-soft">{event.code}</p>
+        <p className="mt-1 text-2xl font-extrabold">{formatPrice(event.ticket_price)}</p>
+        <p className="text-sm">{plural(event.seats_available, "seat")} left</p>
+        <div className="mt-auto pt-4">
+          {canBook && (
+            <label className="mb-2 flex items-center justify-between gap-2 text-sm">
+              Tickets
+              <select
+                className="rounded-md border-2 border-ink/40 bg-paper/70 px-1.5 py-1"
+                value={tickets}
+                onChange={(e) => setTickets(Number(e.target.value))}
+              >
+                {Array.from({ length: choices }, (_, i) => i + 1).map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button
+            type="button"
+            disabled={!canBook || busy}
+            onClick={book}
+            className={
+              reason
+                ? "stamp w-full py-1.5 text-lg"
+                : "w-full rounded-md bg-ink py-2 font-bold text-paper hover:bg-ink-soft disabled:opacity-60"
+            }
+          >
+            {reason ?? (busy ? "Booking…" : "Book")}
+          </button>
+        </div>
+      </div>
     </article>
   );
 }

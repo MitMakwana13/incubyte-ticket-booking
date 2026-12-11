@@ -1,1 +1,71 @@
+@import "@fontsource-variable/archivo/wdth.css";
 @import "tailwindcss";
+
+/* Ticketly design tokens: printing ink on coloured ticket stock. */
+@theme {
+  /* Replace Tailwind's palette instead of extending it: only these colours exist. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --radius-md: 6px;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-ink: #1f2b47;
+  --color-ink-soft: #4a5571;
+  --color-counter: #e2e5e7;
+  --color-paper: #f7f8f6;
+  --color-rule: #b9c0c7;
+  --color-stamp: #c1121f;
+  --color-concert: #f3d35b;
+  --color-sports: #a3d9b5;
+  --color-theatre: #f0a9a2;
+  --color-conference: #afcbea;
+}
+
+html {
+  background: var(--color-counter);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* A ticket: body, perforation, tear-off stub. The notches are punched out with a mask
+   at the perforation line, so they show whatever is behind the ticket. */
+.ticket {
+  --stub: 11rem;
+  --notch: 10px;
+  --perf: calc(100% - var(--stub));
+  mask:
+    radial-gradient(circle var(--notch) at var(--perf) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--perf) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+@media (max-width: 40rem) {
+  .ticket {
+    --stub: 8.5rem;
+  }
+}
+
+.ticket-stub {
+  width: var(--stub);
+  border-left: 2px dashed color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+/* Faint paper grain on ticket stock, so it reads as printed card rather than a flat fill. */
+.stock {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0.12 0 0 0 0 0.17 0 0 0 0 0.28 0 0 0 0.09 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E");
+}
+
+/* Unbookable: the disabled button becomes a rubber stamp. */
+.stamp {
+  color: var(--color-stamp);
+  border: 3px solid var(--color-stamp);
+  border-radius: 6px;
+  font-stretch: 112%;
+  font-weight: 800;
+  transform: rotate(-9deg);
+  opacity: 0.85;
+  cursor: not-allowed;
+}
