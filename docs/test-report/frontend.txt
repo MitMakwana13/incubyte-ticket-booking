@@ -1,0 +1,39 @@
+
+ RUN  v3.2.7 <repo>/frontend
+
+ ✓ src/domain/filters.test.ts > toApiFilters > drops blank fields and trims text 2ms
+ ✓ src/domain/filters.test.ts > toApiFilters > widens a date range to whole local days 1ms
+ ✓ src/domain/filters.test.ts > toApiFilters > passes prices through unchanged 0ms
+ ✓ src/domain/rules.test.ts > bookingAvailability > allows booking an upcoming event with seats 2ms
+ ✓ src/domain/rules.test.ts > bookingAvailability > blocks a sold-out event 1ms
+ ✓ src/domain/rules.test.ts > bookingAvailability > blocks an event that has started, even with seats left 0ms
+ ✓ src/domain/rules.test.ts > canCancel > allows cancelling a confirmed booking before the event 0ms
+ ✓ src/domain/rules.test.ts > canCancel > refuses an already cancelled booking 0ms
+ ✓ src/domain/rules.test.ts > canCancel > refuses once the event has started 0ms
+ ✓ src/api/client.test.ts > request > sends JSON with the bearer token and returns the parsed body 6ms
+ ✓ src/api/client.test.ts > request > turns an API error into an ApiError carrying the server message 2ms
+ ✓ src/api/client.test.ts > request > summarises validation errors (422) into one readable line 1ms
+ ✓ src/api/client.test.ts > request > returns null for 204 No Content 0ms
+ ✓ src/api/client.test.ts > an expired session > announces a 401 on an authenticated request so the app can log out 2ms
+ ✓ src/domain/format.test.ts > datetime-local conversion > shows a stored UTC time as local wall-clock time for the input 1ms
+ ✓ src/domain/format.test.ts > datetime-local conversion > turns the input value back into a UTC ISO timestamp 0ms
+ ✓ src/domain/format.test.ts > datetime-local conversion > round-trips 0ms
+ ✓ src/domain/format.test.ts > plural > uses the singular for exactly one 0ms
+ ✓ src/domain/format.test.ts > plural > uses the plural for zero and many 0ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > shows the event, tickets, total and status 46ms
+ ✓ src/components/EventCard.test.tsx > EventCard > shows the event and how many seats are left 92ms
+ ✓ src/components/EventCard.test.tsx > EventCard > books the chosen number of tickets 114ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > cancels a booking that can still be cancelled 99ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > has no Cancel button once cancelled 4ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > has no Cancel button once the event has started 3ms
+ ✓ src/components/BookingRow.test.tsx > BookingRow > shows the reason when the server refuses 72ms
+ ✓ src/components/EventCard.test.tsx > EventCard > offers no more tickets than seats available 10ms
+ ✓ src/components/EventCard.test.tsx > EventCard > disables booking when sold out 6ms
+ ✓ src/components/EventCard.test.tsx > EventCard > disables booking once the event has started 5ms
+ ✓ src/components/EventCard.test.tsx > EventCard > shows the reason when the server refuses the booking 56ms
+
+ Test Files  6 passed (6)
+      Tests  30 passed (30)
+   Start at  14:29:37
+   Duration  4.15s (transform 304ms, setup 3.78s, collect 1.02s, tests 536ms, environment 12.36s, prepare 1.81s)
+

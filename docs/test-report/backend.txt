@@ -1,0 +1,53 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0
+rootdir: <repo>\backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, cov-6.0.0
+collected 78 items
+
+tests\test_auth.py .........                                             [ 11%]
+tests\test_bookings.py ...............                                   [ 30%]
+tests\test_cancellations.py ..........                                   [ 43%]
+tests\test_concurrency.py ..                                             [ 46%]
+tests\test_events_admin.py ............................                  [ 82%]
+tests\test_events_browse.py .............                                [ 98%]
+tests\test_seed.py .                                                     [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\coverage\core.py:108
+  <repo>\backend\.venv\Lib\site-packages\coverage\core.py:108: CoverageWarning: Couldn't import C tracer: DLL load failed while importing tracer: The filename or extension is too long. (no-ctracer); see https://coverage.readthedocs.io/en/7.18.0/messages.html#warning-no-ctracer
+    warn(f"Couldn't import C tracer: {IMPORT_ERROR}", slug="no-ctracer", once=True)
+
+.venv\Lib\site-packages\starlette\testclient.py:40
+  <repo>\backend\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+---------- coverage: platform win32, python 3.12.10-final-0 ----------
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+app\__init__.py                0      0   100%
+app\config.py                 19      3    84%   15, 28-29
+app\database.py               15      0   100%
+app\dependencies.py           34      1    97%   53
+app\errors.py                  6      0   100%
+app\main.py                   20      0   100%
+app\models.py                 40      0   100%
+app\routers\__init__.py        0      0   100%
+app\routers\auth.py           16      0   100%
+app\routers\bookings.py       12      0   100%
+app\routers\events.py         29      0   100%
+app\schemas.py                80      0   100%
+app\security.py               27      0   100%
+app\seed.py                   28      3    89%   75-77
+app\services\__init__.py       0      0   100%
+app\services\bookings.py      52      2    96%   65-66
+app\services\events.py        81      3    96%   73-75
+app\services\users.py         23      0   100%
+app\types.py                  22      2    91%   18, 20
+--------------------------------------------------------
+TOTAL                        504     14    97%
+
+======================= 78 passed, 2 warnings in 24.23s =======================
