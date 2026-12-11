@@ -1,6 +1,6 @@
 """Demo data for local runs: python -m app.seed (safe to run more than once)."""
 
-from datetime import timedelta
+from datetime import timedelta, timezone
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -16,7 +16,9 @@ DEMO_ADMIN_EMAIL = "admin@ticketly.dev"
 DEMO_USER_EMAIL = "fan@ticketly.dev"
 DEMO_PASSWORD = "demo-pass-123"
 
-# (code, name, venue, category, days from now, hour, price, seats)
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
+
+# (code, name, venue, category, days from now, hour in IST, price, seats)
 _EVENTS = [
     ("NEON-27", "Neon Nights Live", "Arena One, Pune", "concert", 5, 19, "1499", 250),
     ("PYCON-IN", "PyCon India Meetup", "Expo Centre, Ahmedabad", "conference", 12, 9, "799", 120),
@@ -52,7 +54,7 @@ def seed(session_factory: sessionmaker, clock: Clock) -> None:
                 )
         for code, name, venue, category, days, hour, price, seats in _EVENTS:
             if session.scalar(select(Event.id).where(Event.code == code)) is None:
-                starts_at = (now + timedelta(days=days)).replace(
+                starts_at = (now.astimezone(IST) + timedelta(days=days)).replace(
                     hour=hour, minute=0, second=0, microsecond=0
                 )
                 session.add(
