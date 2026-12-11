@@ -13,7 +13,7 @@ from app.errors import (
     NotFoundError,
     PermissionDeniedError,
 )
-from app.routers import auth, events
+from app.routers import auth, bookings, events
 
 _STATUS_BY_ERROR = {
     AuthenticationError: status.HTTP_401_UNAUTHORIZED,
@@ -37,4 +37,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(events.router)
+    app.include_router(bookings.router)
     return app

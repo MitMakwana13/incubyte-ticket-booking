@@ -4,8 +4,22 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.dependencies import get_current_user, get_event_service, require_admin
-from app.schemas import EventCreate, EventDetails, EventFilters, EventOut
+from app.dependencies import (
+    get_booking_service,
+    get_current_user,
+    get_event_service,
+    require_admin,
+)
+from app.models import User
+from app.schemas import (
+    BookingOut,
+    BookingRequest,
+    EventCreate,
+    EventDetails,
+    EventFilters,
+    EventOut,
+)
+from app.services.bookings import BookingService
 from app.services.events import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -45,3 +59,13 @@ def update_event(
 )
 def delete_event(event_id: int, events: EventService = Depends(get_event_service)) -> None:
     events.delete(event_id)
+
+
+@router.post("/{event_id}/book", response_model=BookingOut, status_code=status.HTTP_201_CREATED)
+def book_tickets(
+    event_id: int,
+    body: BookingRequest,
+    user: User = Depends(get_current_user),
+    bookings: BookingService = Depends(get_booking_service),
+):
+    return bookings.book(user, event_id, body.tickets)

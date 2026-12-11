@@ -10,6 +10,7 @@ from app.config import Settings
 from app.errors import AuthenticationError, PermissionDeniedError
 from app.models import User
 from app.security import read_token
+from app.services.bookings import BookingService
 from app.services.events import EventService
 from app.services.users import UserService
 
@@ -57,3 +58,9 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     if not user.is_admin:
         raise PermissionDeniedError("Only admins can do this.")
     return user
+
+
+def get_booking_service(
+    session: Session = Depends(get_session), settings: Settings = Depends(get_settings)
+) -> BookingService:
+    return BookingService(session, settings.clock)

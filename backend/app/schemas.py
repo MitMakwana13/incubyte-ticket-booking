@@ -99,3 +99,20 @@ class EventFilters(BaseModel):
     date_to: datetime | None = None
     price_min: Decimal | None = Field(default=None, ge=0)
     price_max: Decimal | None = Field(default=None, ge=0)
+
+
+class BookingRequest(BaseModel):
+    # Whole numbers only (1.5 or "two" fail validation); the >= 1 rule lives in the domain
+    # so that it answers with a business message.
+    tickets: int
+
+
+class BookingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event: EventOut
+    tickets: int
+    total_price: Money
+    booked_at: datetime
+    status: str

@@ -4,6 +4,7 @@ from datetime import timedelta
 
 import pytest
 
+from tests.conftest import auth_headers
 from tests.test_events_admin import DETAILS, create_event
 
 
@@ -89,18 +90,19 @@ class TestBookTickets:
         assert response.status_code == 422
         assert seats_left(client, user_headers, event["id"]) == 5
 
-    def test_rejects_an_event_that_has_started(self, client, clock, user_headers, event):
+    def test_rejects_an_event_that_has_started(self, client, clock, event):
         clock.current = clock.current.replace(month=2, day=1, hour=19, minute=30)
+        user_headers = auth_headers(client, "late@example.com")  # log in at the new time
 
         response = book(client, user_headers, event["id"], 1)
 
         assert response.status_code == 400
         assert response.json()["detail"] == "This event has already started and cannot be booked."
 
-    def test_can_still_book_one_minute_before_the_start(self, client, clock, user_headers, event):
-        clock.current = clock.current.replace(month=2, day=1, hour=19, minute=30) - timedelta(
-            minutes=1
-        )
+    def test_can_still_book_one_minute_before_the_start(self, client, clock, event):
+        start = clock.current.replace(month=2, day=1, hour=19, minute=30)
+        clock.current = start - timedelta(minutes=1)
+        user_headers = auth_headers(client, "just-in-time@example.com")
 
         assert book(client, user_headers, event["id"], 1).status_code == 201
 
