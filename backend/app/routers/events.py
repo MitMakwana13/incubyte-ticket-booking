@@ -12,6 +12,7 @@ from app.dependencies import (
 )
 from app.models import User
 from app.schemas import (
+    AddSeatsRequest,
     BookingOut,
     BookingRequest,
     EventCreate,
@@ -69,3 +70,12 @@ def book_tickets(
     bookings: BookingService = Depends(get_booking_service),
 ):
     return bookings.book(user, event_id, body.tickets)
+
+
+@router.post(
+    "/{event_id}/add-seats", response_model=EventOut, dependencies=[Depends(require_admin)]
+)
+def add_seats(
+    event_id: int, body: AddSeatsRequest, events: EventService = Depends(get_event_service)
+):
+    return events.add_seats(event_id, body.seats)

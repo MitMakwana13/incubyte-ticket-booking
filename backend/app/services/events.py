@@ -1,6 +1,6 @@
 """Event catalogue: creating and maintaining events."""
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -35,6 +35,20 @@ class EventService:
         for field, value in details.model_dump().items():
             setattr(event, field, value)
         self._commit_or_conflict(details.code)
+        return event
+
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        if seats < 1:
+            raise BusinessRuleError("The number of seats to add must be at least 1.")
+        event = self.get(event_id)
+        # Increment in SQL, not in Python, so a booking running at the same time is not lost.
+        self._session.execute(
+            update(Event)
+            .where(Event.id == event_id)
+            .values(seats_available=Event.seats_available + seats)
+        )
+        self._session.commit()
+        self._session.refresh(event)
         return event
 
     def delete(self, event_id: int) -> None:

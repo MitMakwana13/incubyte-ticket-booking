@@ -101,6 +101,10 @@ class EventFilters(BaseModel):
     price_max: Decimal | None = Field(default=None, ge=0)
 
 
+class AddSeatsRequest(BaseModel):
+    seats: int
+
+
 class BookingRequest(BaseModel):
     # Whole numbers only (1.5 or "two" fail validation); the >= 1 rule lives in the domain
     # so that it answers with a business message.
