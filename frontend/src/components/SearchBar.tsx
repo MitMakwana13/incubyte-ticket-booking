@@ -1,0 +1,58 @@
+/** Search and filter controls for the events dashboard. */
+
+import { useState, type FormEvent } from "react";
+import type { EventFilters } from "../api/endpoints";
+import { toApiFilters } from "../domain/filters";
+
+const EMPTY: EventFilters = {};
+const field = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none";
+
+export function SearchBar({ onSearch }: { onSearch: (filters: EventFilters) => void }) {
+  const [filters, setFilters] = useState<EventFilters>(EMPTY);
+  const set = (key: keyof EventFilters) => (e: { target: { value: string } }) =>
+    setFilters((current) => ({ ...current, [key]: e.target.value }));
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    onSearch(toApiFilters(filters));
+  }
+
+  function reset() {
+    setFilters(EMPTY);
+    onSearch(EMPTY);
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100 sm:grid-cols-2 lg:grid-cols-4">
+      <input className={field} placeholder="Event name" aria-label="Name" value={filters.name ?? ""} onChange={set("name")} />
+      <input className={field} placeholder="Venue or city" aria-label="Venue" value={filters.venue ?? ""} onChange={set("venue")} />
+      <select className={field} aria-label="Category" value={filters.category ?? ""} onChange={set("category")}>
+        <option value="">All categories</option>
+        <option value="concert">Concert</option>
+        <option value="conference">Conference</option>
+        <option value="sports">Sports</option>
+        <option value="theatre">Theatre</option>
+      </select>
+      <div className="flex gap-2">
+        <input className={field} type="number" min={0} placeholder="Min ₹" aria-label="Minimum price" value={filters.price_min ?? ""} onChange={set("price_min")} />
+        <input className={field} type="number" min={0} placeholder="Max ₹" aria-label="Maximum price" value={filters.price_max ?? ""} onChange={set("price_max")} />
+      </div>
+      <label className="text-xs text-slate-500">
+        From
+        <input className={field} type="date" value={filters.date_from ?? ""} onChange={set("date_from")} />
+      </label>
+      <label className="text-xs text-slate-500">
+        To
+        <input className={field} type="date" value={filters.date_to ?? ""} onChange={set("date_to")} />
+      </label>
+      <div className="flex items-end gap-2 lg:col-span-2">
+        <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+          Search
+        </button>
+        <button type="button" onClick={reset} className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:bg-slate-100">
+          Clear
+        </button>
+      </div>
+    </form>
+  );
+}
