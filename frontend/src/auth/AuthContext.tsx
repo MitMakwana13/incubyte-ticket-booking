@@ -1,6 +1,15 @@
 /** Who is logged in. The session survives reloads via localStorage. */
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { UNAUTHORIZED_EVENT } from "../api/client";
 import * as api from "../api/endpoints";
 import type { User } from "../domain/types";
 
@@ -51,6 +60,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(STORAGE_KEY);
     setSession(null);
   }, []);
+
+  // The API client announces rejected tokens; end the session so the user can log in again.
+  useEffect(() => {
+    window.addEventListener(UNAUTHORIZED_EVENT, logout);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, logout);
+  }, [logout]);
 
   const value = useMemo(
     () => ({ token: session?.token ?? null, user: session?.user ?? null, login, register, logout }),

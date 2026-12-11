@@ -1,5 +1,8 @@
 /** Thin fetch wrapper: JSON in and out, bearer auth, and readable errors. */
 
+/** Fired on window when the server rejects our token, so the session can end. */
+export const UNAUTHORIZED_EVENT = "ticketly:unauthorized";
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -39,6 +42,7 @@ export async function request<T = unknown>(path: string, options: RequestOptions
 
   if (response.status === 204) return null as T;
   const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && options.token) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   if (!response.ok) throw new ApiError(response.status, messageFrom(data.detail));
   return data as T;
 }
