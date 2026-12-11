@@ -74,3 +74,71 @@ class TestCreateEvent:
     )
     def test_rejects_invalid_fields(self, client, admin_headers, field, value):
         assert create_event(client, admin_headers, **{field: value}).status_code == 422
+
+
+DETAILS = {key: value for key, value in EVENT.items() if key != "seats_available"}
+
+
+class TestUpdateEvent:
+    def test_admin_updates_details_but_not_seats(self, client, admin_headers):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        response = client.put(
+            f"/api/events/{event_id}",
+            json={**DETAILS, "name": "Rock Night II", "ticket_price": 650, "seats_available": 1},
+            headers=admin_headers,
+        )
+
+        assert response.status_code == 200
+        assert response.json()["name"] == "Rock Night II"
+        assert response.json()["ticket_price"] == 650
+        assert response.json()["seats_available"] == 100
+
+    def test_keeping_its_own_code_is_fine(self, client, admin_headers):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        response = client.put(f"/api/events/{event_id}", json=DETAILS, headers=admin_headers)
+
+        assert response.status_code == 200
+
+    def test_rejects_taking_another_events_code(self, client, admin_headers):
+        create_event(client, admin_headers, code="TAKEN")
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        response = client.put(
+            f"/api/events/{event_id}", json={**DETAILS, "code": "taken"}, headers=admin_headers
+        )
+
+        assert response.status_code == 409
+        assert response.json()["detail"] == "An event with code TAKEN already exists."
+
+    def test_unknown_event_is_404(self, client, admin_headers):
+        response = client.put("/api/events/999", json=DETAILS, headers=admin_headers)
+
+        assert response.status_code == 404
+        assert response.json()["detail"] == "Event 999 not found."
+
+    def test_is_admin_only(self, client, admin_headers, user_headers):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        response = client.put(f"/api/events/{event_id}", json=DETAILS, headers=user_headers)
+
+        assert response.status_code == 403
+
+
+class TestDeleteEvent:
+    def test_admin_deletes_an_event(self, client, admin_headers):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        response = client.delete(f"/api/events/{event_id}", headers=admin_headers)
+
+        assert response.status_code == 204
+        assert client.get("/api/events", headers=admin_headers).json() == []
+
+    def test_unknown_event_is_404(self, client, admin_headers):
+        assert client.delete("/api/events/999", headers=admin_headers).status_code == 404
+
+    def test_is_admin_only(self, client, admin_headers, user_headers):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        assert client.delete(f"/api/events/{event_id}", headers=user_headers).status_code == 403
