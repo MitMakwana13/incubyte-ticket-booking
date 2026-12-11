@@ -5,9 +5,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import Clock
-from app.errors import BusinessRuleError, ConflictError
+from app.errors import BusinessRuleError, ConflictError, NotFoundError
 from app.models import Event
-from app.schemas import EventCreate, EventFilters
+from app.schemas import EventCreate, EventDetails, EventFilters
 
 
 class EventService:
@@ -21,6 +21,25 @@ class EventService:
         self._session.add(event)
         self._commit_or_conflict(details.code)
         return event
+
+    def get(self, event_id: int) -> Event:
+        event = self._session.get(Event, event_id)
+        if event is None:
+            raise NotFoundError(f"Event {event_id} not found.")
+        return event
+
+    def update(self, event_id: int, details: EventDetails) -> Event:
+        event = self.get(event_id)
+        if details.code != event.code:
+            self._ensure_code_is_free(details.code)
+        for field, value in details.model_dump().items():
+            setattr(event, field, value)
+        self._commit_or_conflict(details.code)
+        return event
+
+    def delete(self, event_id: int) -> None:
+        self._session.delete(self.get(event_id))
+        self._session.commit()
 
     def upcoming(self, filters: EventFilters | None = None) -> list[Event]:
         """Events that have not started yet, soonest first, narrowed by optional filters."""
