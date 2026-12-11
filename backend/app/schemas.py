@@ -87,3 +87,15 @@ class EventOut(BaseModel):
     starts_at: datetime
     ticket_price: Money
     seats_available: int
+
+
+class EventFilters(BaseModel):
+    """Optional search criteria; every given criterion must match."""
+
+    name: str | None = None
+    venue: str | None = None
+    category: Category | None = None
+    date_from: datetime | None = None
+    date_to: datetime | None = None
+    price_min: Decimal | None = Field(default=None, ge=0)
+    price_max: Decimal | None = Field(default=None, ge=0)

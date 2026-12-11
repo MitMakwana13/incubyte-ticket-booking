@@ -1,13 +1,13 @@
 """Event catalogue: creating and maintaining events."""
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import Clock
-from app.errors import ConflictError
+from app.errors import BusinessRuleError, ConflictError
 from app.models import Event
-from app.schemas import EventCreate
+from app.schemas import EventCreate, EventFilters
 
 
 class EventService:
@@ -21,6 +21,13 @@ class EventService:
         self._session.add(event)
         self._commit_or_conflict(details.code)
         return event
+
+    def upcoming(self, filters: EventFilters | None = None) -> list[Event]:
+        """Events that have not started yet, soonest first, narrowed by optional filters."""
+        query = select(Event).where(Event.starts_at > self._clock.now())
+        if filters is not None:
+            query = _apply_filters(query, filters)
+        return list(self._session.scalars(query.order_by(Event.starts_at, Event.id)))
 
     def _ensure_code_is_free(self, code: str) -> None:
         if self._session.scalar(select(Event.id).where(Event.code == code)) is not None:
@@ -37,3 +44,28 @@ class EventService:
 
 def _duplicate_code(code: str) -> ConflictError:
     return ConflictError(f"An event with code {code} already exists.")
+
+
+def _apply_filters(query: Select, filters: EventFilters) -> Select:
+    if filters.price_min is not None and filters.price_max is not None:
+        if filters.price_min > filters.price_max:
+            raise BusinessRuleError("price_min must not be greater than price_max.")
+    if filters.date_from is not None and filters.date_to is not None:
+        if filters.date_from > filters.date_to:
+            raise BusinessRuleError("date_from must not be later than date_to.")
+
+    if filters.name:
+        query = query.where(Event.name.ilike(f"%{filters.name.strip()}%"))
+    if filters.venue:
+        query = query.where(Event.venue.ilike(f"%{filters.venue.strip()}%"))
+    if filters.category is not None:
+        query = query.where(Event.category == filters.category)
+    if filters.date_from is not None:
+        query = query.where(Event.starts_at >= filters.date_from)
+    if filters.date_to is not None:
+        query = query.where(Event.starts_at <= filters.date_to)
+    if filters.price_min is not None:
+        query = query.where(Event.ticket_price >= filters.price_min)
+    if filters.price_max is not None:
+        query = query.where(Event.ticket_price <= filters.price_max)
+    return query
