@@ -1,7 +1,7 @@
 /** One of the user's bookings, with Cancel while cancelling is still allowed. */
 
 import { useState } from "react";
-import { formatDateTime, formatPrice } from "../domain/format";
+import { formatDateTime, formatPrice, plural } from "../domain/format";
 import { canCancel } from "../domain/rules";
 import type { Booking } from "../domain/types";
 
@@ -45,7 +45,7 @@ export function BookingRow({ booking, now, onCancel }: Props) {
         </span>
       </div>
       <div className="mt-4 flex items-center gap-4 text-sm">
-        <span className="text-slate-600">{booking.tickets} tickets</span>
+        <span className="text-slate-600">{plural(booking.tickets, "ticket")}</span>
         <span className="font-bold text-slate-900">{formatPrice(booking.total_price)}</span>
         {canCancel(booking, now) && (
           <button

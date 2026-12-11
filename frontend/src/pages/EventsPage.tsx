@@ -7,6 +7,7 @@ import { EventCard } from "../components/EventCard";
 import { SearchBar } from "../components/SearchBar";
 import type { EventItem } from "../domain/types";
 import { useNow } from "../hooks/useNow";
+import { plural } from "../domain/format";
 
 export function EventsPage() {
   const { token } = useAuth();
@@ -31,7 +32,7 @@ export function EventsPage() {
 
   async function book(event: EventItem, tickets: number) {
     const booking = await api.bookTickets(token, event.id, tickets);
-    setNotice(`Booked ${booking.tickets} for ${event.name}. Enjoy the show!`);
+    setNotice(`Booked ${plural(booking.tickets, "ticket")} for ${event.name}. Enjoy the show!`);
     await load();
   }
 

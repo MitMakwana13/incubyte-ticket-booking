@@ -22,3 +22,6 @@ export function toDateTimeInput(iso: string): string {
 
 /** "YYYY-MM-DDTHH:mm" in local time -> UTC ISO timestamp for the API. */
 export const fromDateTimeInput = (value: string) => new Date(value).toISOString();
+
+/** "1 ticket", "2 tickets", "0 seats". */
+export const plural = (count: number, word: string) => `${count} ${count === 1 ? word : `${word}s`}`;

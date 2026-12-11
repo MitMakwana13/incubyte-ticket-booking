@@ -1,7 +1,7 @@
 /** One event in the catalogue, with a ticket picker and a Book button. */
 
 import { useState } from "react";
-import { CATEGORY_STYLES, formatDateTime, formatPrice } from "../domain/format";
+import { CATEGORY_STYLES, formatDateTime, formatPrice, plural } from "../domain/format";
 import { bookingAvailability } from "../domain/rules";
 import type { EventItem } from "../domain/types";
 
@@ -48,7 +48,7 @@ export function EventCard({ event, now, onBook }: Props) {
       <div className="mt-4 flex items-end justify-between">
         <span className="text-xl font-extrabold text-indigo-600">{formatPrice(event.ticket_price)}</span>
         <span className={`text-sm ${event.seats_available === 0 ? "text-rose-600" : "text-slate-600"}`}>
-          {event.seats_available} seats left
+          {plural(event.seats_available, "seat")} left
         </span>
       </div>
 
