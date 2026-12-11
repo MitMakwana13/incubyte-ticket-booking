@@ -42,3 +42,20 @@ def settings(tmp_path, clock) -> Settings:
 def client(settings):
     with TestClient(create_app(settings)) as test_client:
         yield test_client
+
+
+def auth_headers(client: TestClient, email: str) -> dict[str, str]:
+    """Register (if needed) and log in, returning the Authorization header for that user."""
+    client.post("/api/auth/register", json={"email": email, "password": PASSWORD})
+    response = client.post("/api/auth/login", json={"email": email, "password": PASSWORD})
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture
+def user_headers(client) -> dict[str, str]:
+    return auth_headers(client, "alice@example.com")
+
+
+@pytest.fixture
+def admin_headers(client) -> dict[str, str]:
+    return auth_headers(client, ADMIN_EMAIL)

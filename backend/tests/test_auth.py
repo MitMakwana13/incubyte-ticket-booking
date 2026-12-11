@@ -36,3 +36,34 @@ class TestRegister:
 
     def test_configured_admin_email_registers_as_admin(self, client):
         assert register(client, email=ADMIN_EMAIL).json()["is_admin"] is True
+
+
+def login(client, email="alice@example.com", password=PASSWORD):
+    return client.post("/api/auth/login", json={"email": email, "password": password})
+
+
+class TestLogin:
+    def test_returns_a_bearer_token_and_the_user(self, client):
+        register(client)
+
+        response = login(client, email="ALICE@example.com")
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["token_type"] == "bearer"
+        assert body["access_token"]
+        assert body["user"]["email"] == "alice@example.com"
+
+    def test_rejects_a_wrong_password(self, client):
+        register(client)
+
+        response = login(client, password="wrong-password")
+
+        assert response.status_code == 401
+        assert response.json()["detail"] == "Invalid email or password."
+
+    def test_gives_the_same_answer_for_an_unknown_email(self, client):
+        response = login(client, email="nobody@example.com")
+
+        assert response.status_code == 401
+        assert response.json()["detail"] == "Invalid email or password."
