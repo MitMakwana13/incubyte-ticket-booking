@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, request } from "./client";
+import { ApiError, request, UNAUTHORIZED_EVENT } from "./client";
 
 function mockFetch(status: number, body: unknown) {
   const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
@@ -42,5 +42,18 @@ describe("request", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
 
     expect(await request("/api/events/1", { method: "DELETE" })).toBeNull();
+  });
+});
+
+describe("an expired session", () => {
+  it("announces a 401 on an authenticated request so the app can log out", async () => {
+    mockFetch(401, { detail: "Invalid or expired token." });
+    const listener = vi.fn();
+    window.addEventListener(UNAUTHORIZED_EVENT, listener);
+
+    await expect(request("/api/events", { token: "old" })).rejects.toBeInstanceOf(ApiError);
+
+    expect(listener).toHaveBeenCalledOnce();
+    window.removeEventListener(UNAUTHORIZED_EVENT, listener);
   });
 });
