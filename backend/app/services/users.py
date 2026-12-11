@@ -1,12 +1,12 @@
-"""User accounts: registration."""
+"""User accounts: registration and credential checks."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import Clock
-from app.errors import ConflictError
+from app.errors import AuthenticationError, ConflictError
 from app.models import User
-from app.security import hash_password
+from app.security import hash_password, verify_password
 
 
 class UserService:
@@ -26,4 +26,10 @@ class UserService:
         )
         self._session.add(user)
         self._session.commit()
+        return user
+
+    def authenticate(self, email: str, password: str) -> User:
+        user = self._session.scalar(select(User).where(User.email == email))
+        if user is None or not verify_password(password, user.password_hash):
+            raise AuthenticationError("Invalid email or password.")
         return user

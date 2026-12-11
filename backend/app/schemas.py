@@ -26,3 +26,9 @@ class UserOut(BaseModel):
     id: int
     email: str
     is_admin: bool
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
