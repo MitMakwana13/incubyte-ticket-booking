@@ -142,3 +142,40 @@ class TestDeleteEvent:
         event_id = create_event(client, admin_headers).json()["id"]
 
         assert client.delete(f"/api/events/{event_id}", headers=user_headers).status_code == 403
+
+
+class TestAddSeats:
+    def add_seats(self, client, headers, event_id, seats):
+        return client.post(
+            f"/api/events/{event_id}/add-seats", json={"seats": seats}, headers=headers
+        )
+
+    def test_admin_adds_seats(self, client, admin_headers):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        response = self.add_seats(client, admin_headers, event_id, 50)
+
+        assert response.status_code == 200
+        assert response.json()["seats_available"] == 150
+
+    @pytest.mark.parametrize("seats", [0, -10])
+    def test_rejects_fewer_than_one_seat(self, client, admin_headers, seats):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        response = self.add_seats(client, admin_headers, event_id, seats)
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == "The number of seats to add must be at least 1."
+
+    def test_rejects_a_non_whole_number(self, client, admin_headers):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        assert self.add_seats(client, admin_headers, event_id, 2.5).status_code == 422
+
+    def test_is_admin_only(self, client, admin_headers, user_headers):
+        event_id = create_event(client, admin_headers).json()["id"]
+
+        assert self.add_seats(client, user_headers, event_id, 5).status_code == 403
+
+    def test_unknown_event_is_404(self, client, admin_headers):
+        assert self.add_seats(client, admin_headers, 999, 5).status_code == 404
