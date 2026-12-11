@@ -31,10 +31,20 @@ def issue_token(user_id: int, secret: str, ttl: timedelta, now: datetime) -> str
     return jwt.encode(payload, secret, algorithm=_JWT_ALGORITHM)
 
 
-def read_token(token: str, secret: str) -> int:
-    """Return the user id in a valid token; raise AuthenticationError otherwise."""
+def read_token(token: str, secret: str, now: datetime) -> int:
+    """Return the user id in a valid, unexpired token; raise AuthenticationError otherwise.
+
+    Expiry is checked against the injected clock rather than the wall clock, so it is testable.
+    """
     try:
-        payload = jwt.decode(token, secret, algorithms=[_JWT_ALGORITHM])
+        payload = jwt.decode(
+            token,
+            secret,
+            algorithms=[_JWT_ALGORITHM],
+            options={"verify_exp": False, "verify_iat": False, "require": ["exp", "sub"]},
+        )
+        if payload["exp"] <= now.timestamp():
+            raise AuthenticationError("Invalid or expired token.")
         return int(payload["sub"])
     except (jwt.PyJWTError, KeyError, ValueError) as error:
         raise AuthenticationError("Invalid or expired token.") from error

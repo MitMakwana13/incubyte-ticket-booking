@@ -1,8 +1,12 @@
 """Request and response bodies of the API."""
 
 import re
+from datetime import UTC, datetime
+from decimal import Decimal
+from enum import StrEnum
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_validator
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -32,3 +36,54 @@ class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+
+
+class Category(StrEnum):
+    CONCERT = "concert"
+    CONFERENCE = "conference"
+    SPORTS = "sports"
+    THEATRE = "theatre"
+
+
+# Exact Decimal inside the app, a plain JSON number on the wire.
+Money = Annotated[Decimal, PlainSerializer(float, return_type=float, when_used="json")]
+
+
+class EventDetails(BaseModel):
+    """Everything about an event except its seat count (seats change via bookings/add-seats)."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    code: str = Field(min_length=1, max_length=40)
+    name: str = Field(min_length=1, max_length=200)
+    venue: str = Field(min_length=1, max_length=200)
+    category: Category
+    starts_at: datetime
+    ticket_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+
+    @field_validator("code")
+    @classmethod
+    def normalise_code(cls, value: str) -> str:
+        return value.upper()
+
+    @field_validator("starts_at")
+    @classmethod
+    def assume_utc_when_no_zone(cls, value: datetime) -> datetime:
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value
+
+
+class EventCreate(EventDetails):
+    seats_available: int = Field(ge=0)
+
+
+class EventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+    ticket_price: Money
+    seats_available: int
