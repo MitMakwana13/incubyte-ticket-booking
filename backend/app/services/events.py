@@ -66,13 +66,7 @@ def _duplicate_code(code: str) -> ConflictError:
 
 
 def _apply_filters(query: Select, filters: EventFilters) -> Select:
-    if filters.price_min is not None and filters.price_max is not None:
-        if filters.price_min > filters.price_max:
-            raise BusinessRuleError("price_min must not be greater than price_max.")
-    if filters.date_from is not None and filters.date_to is not None:
-        if filters.date_from > filters.date_to:
-            raise BusinessRuleError("date_from must not be later than date_to.")
-
+    _ensure_ranges_are_ordered(filters)
     if filters.name:
         query = query.where(Event.name.ilike(f"%{filters.name.strip()}%"))
     if filters.venue:
@@ -88,3 +82,12 @@ def _apply_filters(query: Select, filters: EventFilters) -> Select:
     if filters.price_max is not None:
         query = query.where(Event.ticket_price <= filters.price_max)
     return query
+
+
+def _ensure_ranges_are_ordered(filters: EventFilters) -> None:
+    prices = (filters.price_min, filters.price_max)
+    if None not in prices and prices[0] > prices[1]:
+        raise BusinessRuleError("price_min must not be greater than price_max.")
+    dates = (filters.date_from, filters.date_to)
+    if None not in dates and dates[0] > dates[1]:
+        raise BusinessRuleError("date_from must not be later than date_to.")
